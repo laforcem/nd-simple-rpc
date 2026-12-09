@@ -56,7 +56,7 @@ The companion image runs as UID 65532. A named volume at `/state` works as is; a
 
 ### Service name
 
-The plugin's manifest allows outbound HTTP only to the exact host `nd-simple-rpc` and the private ranges `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16`. Navidrome matches host names exactly (wildcards only as a leading `*.`), so `companionUrl` must use one of:
+The plugin's manifest allows outbound HTTP only to the exact host `nd-simple-rpc`, `localhost` (for bare metal), and the private ranges `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16`. Navidrome matches host names exactly (wildcards only as a leading `*.`), so `companionUrl` must use one of:
 
 - the bare name `nd-simple-rpc`: name the Compose service (or Kubernetes Service) `nd-simple-rpc` and run it on the same Compose network (or in the same namespace) as Navidrome, or
 - a private IP literal, for example `http://10.43.0.12:8081`.
