@@ -47,7 +47,9 @@ type Config struct {
 	Tolerance  time.Duration // 3s
 	RateMax    int           // 4
 	RateWindow time.Duration // 20s
-	Logger     *slog.Logger  // nil discards
+	// PresenceStatus is "song" (default), "artist" or "album".
+	PresenceStatus string
+	Logger         *slog.Logger // nil discards
 }
 
 type op int
@@ -141,13 +143,24 @@ func New(cfg Config, u Users, t Tokens, p Publisher, now func() time.Time) *Engi
 	return &Engine{cfg: cfg, users: u, tokens: t, pub: p, now: now, log: log, state: map[string]*userState{}}
 }
 
+// presenceStatus returns the configured compact-status field.
+func (e *Engine) presenceStatus() activity.Status {
+	switch activity.Status(e.cfg.PresenceStatus) {
+	case activity.StatusArtist:
+		return activity.StatusArtist
+	case activity.StatusAlbum:
+		return activity.StatusAlbum
+	}
+	return activity.StatusSong
+}
+
 // HandlePlayback records the desired state for ev.Username. It never calls
 // Discord.
 func (e *Engine) HandlePlayback(ev event.Playback) {
 	var desired *activity.Activity
 	var end time.Time
 	if event.Active(ev.State) {
-		a := activity.Build(ev, e.cfg.AppID)
+		a := activity.BuildWithStatus(ev, e.cfg.AppID, e.presenceStatus())
 		desired = &a
 		rate := ev.PlaybackRate
 		if rate <= 0 {

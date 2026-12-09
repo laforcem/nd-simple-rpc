@@ -86,6 +86,27 @@ func TestConfigPublicURL(t *testing.T) {
 	}
 }
 
+func TestConfigPresenceStatus(t *testing.T) {
+	c, err := Load(env(nil))
+	if err != nil || c.PresenceStatus != "song" {
+		t.Fatalf("default: %q, %v", c.PresenceStatus, err)
+	}
+	for in, want := range map[string]string{
+		"artist": "artist", "ALBUM": "album", " song ": "song",
+	} {
+		c, err := Load(env(map[string]string{"PRESENCE_STATUS": in}))
+		if err != nil || c.PresenceStatus != want {
+			t.Errorf("%q: %q, %v", in, c.PresenceStatus, err)
+		}
+	}
+	for _, in := range []string{"title", "2", "song,album"} {
+		_, err := Load(env(map[string]string{"PRESENCE_STATUS": in}))
+		if err == nil || !strings.Contains(err.Error(), "PRESENCE_STATUS") {
+			t.Errorf("%q: err = %v", in, err)
+		}
+	}
+}
+
 func TestConfigTrustedProxyHops(t *testing.T) {
 	c, err := Load(env(nil))
 	if err != nil || c.TrustedProxyHops != 1 {

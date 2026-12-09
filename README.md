@@ -38,6 +38,7 @@ Every deployer brings their own Discord application.
 | `PUBLIC_ADDR` | no | Public listen address. Default `:8080` |
 | `INTERNAL_ADDR` | no | Internal listen address. Default `:8081` |
 | `TRUSTED_PROXY_HOPS` | no | Number of reverse proxies in front of the public port that append to `X-Forwarded-For` (0-5). The login rate limit keys on the entry this many places from the right; `0` ignores the header. Default `1`; behind Traefik use `1` |
+| `PRESENCE_STATUS` | no | Which track field the compact Discord status shows: `song` (default), `artist` or `album`. The profile header always reads "Listening to Navidrome" |
 
 Generate keys with `openssl rand -base64 32`.
 

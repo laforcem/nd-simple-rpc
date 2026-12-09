@@ -17,9 +17,20 @@ const listeningName = "Navidrome"
 // no album artist to fall back on.
 const unknownArtist = "Unknown Artist"
 
-// statusDisplayDetails makes the compact status text show Details (the song)
-// instead of Name (the profile header).
-const statusDisplayDetails = 2
+// Status selects which track field the compact Discord status shows.
+type Status string
+
+const (
+	StatusSong   Status = "song"
+	StatusArtist Status = "artist"
+	StatusAlbum  Status = "album"
+)
+
+// status_display_type values: which field Discord shows in the status text.
+const (
+	statusDisplayState   = 1
+	statusDisplayDetails = 2
+)
 
 // Timestamps are unix milliseconds.
 type Timestamps struct {
@@ -53,9 +64,15 @@ func truncate(s string) string {
 	return string(r[:maxText])
 }
 
-// Build maps a playback event to a "Listening to Navidrome" activity whose
-// compact status shows the song.
+// Build maps a playback event to the default "Listening to Navidrome"
+// activity, with the compact status showing the song.
 func Build(ev event.Playback, appID string) Activity {
+	return BuildWithStatus(ev, appID, StatusSong)
+}
+
+// BuildWithStatus maps a playback event to a "Listening to Navidrome" activity
+// whose compact status shows the selected track field.
+func BuildWithStatus(ev event.Playback, appID string, status Status) Activity {
 	rate := ev.PlaybackRate
 	if rate <= 0 {
 		rate = 1
@@ -66,14 +83,25 @@ func Build(ev event.Playback, appID string) Activity {
 	if artist == "" {
 		artist = unknownArtist
 	}
+	details := truncate(ev.Track.Title)
+	display := statusDisplayDetails
+	switch status {
+	case StatusArtist:
+		display = statusDisplayState
+	case StatusAlbum:
+		details = truncate(ev.Track.Album)
+		if details == "" {
+			details = truncate(ev.Track.Title)
+		}
+	}
 	return Activity{
 		Type:              2,
 		Name:              listeningName,
-		Details:           truncate(ev.Track.Title),
+		Details:           details,
 		State:             artist,
 		Platform:          "desktop",
 		ApplicationID:     appID,
-		StatusDisplayType: statusDisplayDetails,
+		StatusDisplayType: display,
 		Timestamps:        &Timestamps{Start: start, End: end},
 		Assets:            &Assets{LargeImage: ev.CoverURL, LargeText: truncate(ev.Track.Album)},
 	}
