@@ -56,7 +56,7 @@ func (*plugin) PlaybackReport(req scrobbler.PlaybackReportRequest) error {
 		TimeoutMs: forwardTimeoutMs,
 	})
 	if err != nil {
-		pdk.Log(pdk.LogError, "forward playback event failed (request error)")
+		pdk.Log(pdk.LogError, fmt.Sprintf("forward playback event failed (request error): %v", err))
 		return nil
 	}
 	if resp.StatusCode >= 300 {

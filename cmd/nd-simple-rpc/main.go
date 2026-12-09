@@ -96,13 +96,14 @@ func serve(log *slog.Logger) error {
 	}
 	tm := &tokens.Manager{Store: st, Discord: dc, Now: time.Now}
 	eng := engine.New(engine.Config{
-		AppID:      cfg.ClientID,
-		Keepalive:  15 * time.Minute,
-		Grace:      30 * time.Second,
-		Tolerance:  3 * time.Second,
-		RateMax:    4,
-		RateWindow: 20 * time.Second,
-		Logger:     log,
+		AppID:          cfg.ClientID,
+		Keepalive:      15 * time.Minute,
+		Grace:          30 * time.Second,
+		Tolerance:      3 * time.Second,
+		RateMax:        4,
+		RateWindow:     20 * time.Second,
+		PresenceStatus: cfg.PresenceStatus,
+		Logger:         log,
 	}, st, tm, dc, time.Now)
 
 	pub, err := web.NewPublic(web.Deps{
