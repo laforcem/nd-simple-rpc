@@ -10,9 +10,16 @@ import (
 // maxText is Discord's per-field text limit, in characters.
 const maxText = 128
 
-// unknownArtist fills Name and State when the event has no artist; the
-// event carries no album artist to fall back on.
+// listeningName is what Discord shows after "Listening to" in the profile.
+const listeningName = "Navidrome"
+
+// unknownArtist fills State when the event has no artist; the event carries
+// no album artist to fall back on.
 const unknownArtist = "Unknown Artist"
+
+// statusDisplayDetails makes the compact status text show Details (the song)
+// instead of Name (the profile header).
+const statusDisplayDetails = 2
 
 // Timestamps are unix milliseconds.
 type Timestamps struct {
@@ -27,14 +34,15 @@ type Assets struct {
 
 // Activity is the Discord wire format.
 type Activity struct {
-	Type          int         `json:"type"`
-	Name          string      `json:"name"`
-	Details       string      `json:"details,omitempty"`
-	State         string      `json:"state,omitempty"`
-	Platform      string      `json:"platform"`
-	ApplicationID string      `json:"application_id"`
-	Timestamps    *Timestamps `json:"timestamps,omitempty"`
-	Assets        *Assets     `json:"assets,omitempty"`
+	Type              int         `json:"type"`
+	Name              string      `json:"name"`
+	Details           string      `json:"details,omitempty"`
+	State             string      `json:"state,omitempty"`
+	Platform          string      `json:"platform"`
+	ApplicationID     string      `json:"application_id"`
+	StatusDisplayType int         `json:"status_display_type,omitempty"`
+	Timestamps        *Timestamps `json:"timestamps,omitempty"`
+	Assets            *Assets     `json:"assets,omitempty"`
 }
 
 func truncate(s string) string {
@@ -45,7 +53,8 @@ func truncate(s string) string {
 	return string(r[:maxText])
 }
 
-// Build maps a playback event to a "Listening to" activity.
+// Build maps a playback event to a "Listening to Navidrome" activity whose
+// compact status shows the song.
 func Build(ev event.Playback, appID string) Activity {
 	rate := ev.PlaybackRate
 	if rate <= 0 {
@@ -58,14 +67,15 @@ func Build(ev event.Playback, appID string) Activity {
 		artist = unknownArtist
 	}
 	return Activity{
-		Type:          2,
-		Name:          artist,
-		Details:       truncate(ev.Track.Title),
-		State:         artist,
-		Platform:      "desktop",
-		ApplicationID: appID,
-		Timestamps:    &Timestamps{Start: start, End: end},
-		Assets:        &Assets{LargeImage: ev.CoverURL, LargeText: truncate(ev.Track.Album)},
+		Type:              2,
+		Name:              listeningName,
+		Details:           truncate(ev.Track.Title),
+		State:             artist,
+		Platform:          "desktop",
+		ApplicationID:     appID,
+		StatusDisplayType: statusDisplayDetails,
+		Timestamps:        &Timestamps{Start: start, End: end},
+		Assets:            &Assets{LargeImage: ev.CoverURL, LargeText: truncate(ev.Track.Album)},
 	}
 }
 
@@ -73,7 +83,8 @@ func Build(ev event.Playback, appID string) Activity {
 // Start/End may drift by up to tolerance without counting as a change.
 func Changed(prev, next Activity, tolerance time.Duration) bool {
 	if prev.Type != next.Type || prev.Name != next.Name || prev.Details != next.Details ||
-		prev.State != next.State || prev.Platform != next.Platform || prev.ApplicationID != next.ApplicationID {
+		prev.State != next.State || prev.Platform != next.Platform || prev.ApplicationID != next.ApplicationID ||
+		prev.StatusDisplayType != next.StatusDisplayType {
 		return true
 	}
 	var pa, na Assets

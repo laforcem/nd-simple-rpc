@@ -27,10 +27,10 @@ func fixture(t *testing.T) event.Playback {
 func TestBuildMapsCard(t *testing.T) {
 	ev := fixture(t)
 	a := Build(ev, "app1")
-	if a.Type != 2 || a.Platform != "desktop" || a.ApplicationID != "app1" {
+	if a.Type != 2 || a.Platform != "desktop" || a.ApplicationID != "app1" || a.StatusDisplayType != statusDisplayDetails {
 		t.Errorf("bad constants: %+v", a)
 	}
-	if a.Name != ev.Track.Artist || a.State != ev.Track.Artist {
+	if a.Name != "Navidrome" || a.State != ev.Track.Artist {
 		t.Errorf("name/state = %q/%q", a.Name, a.State)
 	}
 	if a.Details != "Waterfall (instrumental mix)" {
@@ -105,6 +105,12 @@ func TestChanged(t *testing.T) {
 		t.Error("different details should be changed")
 	}
 
+	sd := clone()
+	sd.StatusDisplayType = 0
+	if !Changed(base, sd, tol) {
+		t.Error("different status display type should be changed")
+	}
+
 	s := clone()
 	s.Timestamps.Start += 2000
 	s.Timestamps.End += 2000
@@ -128,7 +134,7 @@ func TestBuildEmptyArtist(t *testing.T) {
 	ev := fixture(t)
 	ev.Track.Artist = ""
 	a := Build(ev, "app1")
-	if a.Name != "Unknown Artist" || a.State != "Unknown Artist" {
-		t.Errorf("name/state = %q/%q, want Unknown Artist", a.Name, a.State)
+	if a.Name != "Navidrome" || a.State != "Unknown Artist" {
+		t.Errorf("name/state = %q/%q, want Navidrome/Unknown Artist", a.Name, a.State)
 	}
 }
